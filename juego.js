@@ -181,6 +181,7 @@ function ask() {
   $("counter").textContent = `Paciente ${patientOf(level) + 1} · Pregunta ${level % PER + 1} de ${PER}`;
   $("question").textContent = QUESTIONS[level][0];
   $("panel").replaceChildren();
+  window.scrollTo(0, 0);
   $("answers").replaceChildren(...state.order.map((_, i) => {
     const b = document.createElement("button");
     const letter = document.createElement("b");
@@ -257,6 +258,8 @@ function panel(message, actions = []) {
     card.append(b);
   }
   $("panel").replaceChildren(card);
+  // En pantallas pequeñas, mostrar el mensaje sin tener que bajar a buscarlo
+  card.scrollIntoView({ block: "nearest", behavior: "smooth" });
 }
 
 const answerButtons = () => [...$("answers").children];

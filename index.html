@@ -82,19 +82,76 @@
   #ladder li.safe { color: #fff; font-weight: 700; }
   #ladder li.lost { color: #ff7b80; }
   #ladder li.now { background: #ff9d00; color: #000; }
-  @media (max-width: 900px) {
-    #game.on { grid-template-columns: 1fr; justify-items: center; }
-    #game.on > * { width: 100%; }
-    #game.on > #gameHost { width: 170px; }
-    #answers { grid-template-columns: 1fr; }
-  }
   #sound { position: fixed; top: 10px; right: 10px; padding: 6px 14px; font-size: .85rem; }
-  @media (max-width: 780px) {
-    body { align-items: flex-start; padding-top: 56px; }
-    .stage { flex-direction: column; }
-    .stage > .card { width: 100%; }
-    .host { width: 200px; }
-    .pick { width: 44%; min-width: 140px; padding: 8px; }
+
+  /* ===== Adaptación a computador, tablet y celular ===== */
+  html { -webkit-text-size-adjust: 100%; }
+  body { min-height: 100dvh; }
+  button { touch-action: manipulation; }
+  #start .big { font-size: min(5rem, 14vh); }
+  #start h1 { font-size: min(3.6rem, 9vw, 11vh); }
+
+  /* Tablet y celular: el presentador va pequeño junto a su globo de texto */
+  @media (max-width: 1000px) {
+    body { align-items: flex-start; padding: 52px 10px 14px; }
+    #sound { top: 8px; right: 8px; }
+    .stage { flex-direction: column; gap: 6px; }
+    .stage > .card { width: 100%; flex: none; margin: 0 auto; }
+    .host, #gameHost { display: flex; flex-direction: row-reverse; align-items: center; justify-content: center; gap: 10px; width: 100%; max-width: 720px; }
+    .host svg { width: 110px; flex: none; }
+    .host .globo { flex: 1; margin: 0 !important; }
+    #game.on { display: flex; flex-direction: column; align-items: center; gap: 8px; }
+    #game.on > * { width: 100%; max-width: 720px; }
+    .side { display: grid; grid-template-columns: 90px 1fr; column-gap: 12px; align-items: center; }
+    #patient { grid-row: span 3; }
+    #patient svg { width: 90px; }
+    #ladder { display: none; }
+  }
+
+  /* Celular */
+  @media (max-width: 600px) {
+    p { line-height: 1.4; margin: 8px 0; }
+    h2 { font-size: 1.2rem; margin: 4px 0 8px; }
+    .card { padding: 14px; }
+    button { padding: 10px 18px; margin: 4px; }
+    ul.facts { line-height: 1.45; padding-left: 18px; }
+    .big { font-size: 3rem; }
+    .host svg { width: 76px; }
+    .host .globo { font-size: .88rem; padding: 8px 10px !important; }
+    #timer { font-size: 1.5rem; }
+    .top { font-size: .9rem; }
+    .lifelines { display: flex; flex-wrap: wrap; justify-content: center; }
+    .lifelines button { padding: 6px 10px; margin: 2px; font-size: .8rem; }
+    #question { font-size: 1.02rem; min-height: 0; padding: 10px 12px; margin: 6px 0; }
+    #answers { grid-template-columns: 1fr; gap: 6px; }
+    #answers button { min-height: 44px; padding: 7px 14px; font-size: .95rem; line-height: 1.25; }
+    .picks { gap: 8px; flex-wrap: nowrap; }
+    .pick { width: 50%; padding: 6px; }
+  }
+
+  /* Pantallas bajas: celular acostado o ventanas pequeñas */
+  @media (max-height: 520px) {
+    body { align-items: flex-start; padding-top: 8px; }
+    #start .big { font-size: min(3rem, 13vh); }
+    #start h1 { margin: 2px 0; }
+    #start p { margin: 4px 0; }
+    #start { padding-top: 28px; }
+    .pick { width: min(200px, 44vw, 42vh); }
+    #game.on { display: grid; grid-template-columns: 1fr 150px; gap: 8px; align-items: start; }
+    #game.on > #gameHost { display: none; }
+    #game.on > * { width: auto; max-width: none; }
+    .top { padding-right: 110px; }
+    .lifelines button { padding: 4px 9px; margin: 2px; font-size: .78rem; }
+    #question { font-size: 1rem; min-height: 0; padding: 8px 12px; margin: 5px 0; }
+    #answers { grid-template-columns: 1fr 1fr; gap: 6px; }
+    #answers button { min-height: 42px; padding: 5px 12px; font-size: .9rem; line-height: 1.2; }
+    .side { display: block; margin-top: 40px; font-size: .85rem; }
+    #patient svg { width: 70px; }
+    #ladder { display: none; }
+    .stage { flex-direction: row; align-items: flex-start; padding-top: 36px; }
+    .stage > .host { display: block; width: 130px; }
+    .stage > .host svg { width: 100%; }
+    .stage > .card { flex: 1; width: auto; }
   }
 </style>
 </head>

@@ -74,7 +74,24 @@ const Sonidos = (() => {
     } catch (e) { /* sin audio disponible */ }
   }
 
+  // iPhone y iPad solo dejan sonar los audios que se activaron con un toque
+  let activados = false;
+  function activarEfectos() {
+    if (activados) return;
+    activados = true;
+    Object.values(fx).forEach(a => {
+      a.muted = true;
+      const intento = a.play();
+      if (!intento) return;
+      intento.then(() => {
+        if (a !== latido && a !== hablando && a !== efecto) { a.pause(); a.currentTime = 0; }
+        a.muted = muted;
+      }).catch(() => { a.muted = muted; activados = false; });
+    });
+  }
+
   function iniciar() {
+    activarEfectos();
     iniciarMarcapasos();
     if (!musica) { musica = new Audio(); musica.loop = true; }
     if (musica.dataset.nombre !== actual) { musica.dataset.nombre = actual; musica.src = PISTAS[actual]; }
