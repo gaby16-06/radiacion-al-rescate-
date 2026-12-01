@@ -1,0 +1,424 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Radiación al rescate</title>
+<style>
+  * { box-sizing: border-box; }
+  body {
+    margin: 0; min-height: 100vh; color: #fff;
+    font-family: "Segoe UI", system-ui, sans-serif;
+    background: linear-gradient(#050b30b3, #050b30d9), url("lobby.webp") center / cover fixed, #0a1245;
+    display: flex; justify-content: center; align-items: center; padding: 16px;
+  }
+  body.quirofano { background: linear-gradient(#050b30b8, #050b30d9), url("fondo preguntas.webp") center / cover fixed, #0a1245; }
+  main { width: 100%; max-width: 1180px; }
+  [hidden] { display: none !important; }
+  .screen { display: none; text-align: center; animation: in .4s ease; }
+  .screen.on { display: block; }
+  @keyframes in { from { opacity: 0; transform: translateY(12px); } }
+  h1 { font-size: clamp(2rem, 6vw, 3.6rem); margin: 10px 0; color: #ffd54a; text-shadow: 0 0 18px #ffb30080; }
+  h2 { color: #ffd54a; margin: 6px 0 14px; }
+  p { line-height: 1.55; }
+  .big { font-size: 5rem; line-height: 1.2; }
+  .card {
+    background: #0d1b5ccc; border: 2px solid #5f86ff; border-radius: 18px;
+    padding: 22px 26px; margin: 14px auto; max-width: 720px;
+    box-shadow: 0 0 30px #3a63ff55;
+  }
+  button, input { font: inherit; }
+  button {
+    cursor: pointer; color: #fff; border: 2px solid #7fa0ff; border-radius: 40px;
+    background: linear-gradient(#1d3596, #0b164f); padding: 11px 26px; margin: 6px;
+  }
+  button:hover:not(:disabled), button:focus-visible { border-color: #ffd54a; box-shadow: 0 0 14px #ffd54a88; }
+  button:disabled { cursor: default; opacity: .45; }
+  .main-btn { background: linear-gradient(#ffd54a, #e29a00); color: #1a1200; border-color: #fff3c0; font-weight: 700; font-size: 1.2rem; }
+  input[type=text] {
+    width: 100%; max-width: 360px; text-align: center; padding: 12px; border-radius: 30px;
+    border: 2px solid #7fa0ff; background: #050b30; color: #fff; font-size: 1.15rem;
+  }
+  .choice.sel { background: linear-gradient(#ffb02e, #c56a00); border-color: #fff; }
+  .error { color: #ff9d9d; min-height: 1.4em; margin: 6px 0; }
+  ul.facts { text-align: left; line-height: 1.6; padding-left: 20px; }
+  .dots span { display: inline-block; width: 11px; height: 11px; border-radius: 50%; background: #ffffff33; margin: 0 4px; }
+  .dots span.on { background: #ffd54a; }
+
+  .stage { display: flex; gap: 14px; align-items: center; justify-content: center; }
+  .stage > .card { flex: 1; min-width: 0; }
+  .host { width: 300px; flex: none; }
+  .host svg, .pick svg { display: block; width: 100%; height: auto; }
+  .picks { display: flex; gap: 20px; justify-content: center; flex-wrap: wrap; }
+  .pick { width: 280px; border-radius: 22px; padding: 14px; margin: 0; }
+  .pick strong { display: block; margin-top: 8px; font-size: 1.15rem; }
+  .latido { animation: beat .9s ease-in-out infinite; }
+  @keyframes beat { 30% { transform: scale(1.12); } }
+  #game.on { display: grid; grid-template-columns: 240px 1fr 210px; gap: 16px; align-items: start; }
+  #gameHost { width: 240px; }
+  .top { display: flex; justify-content: space-between; gap: 8px; flex-wrap: wrap; align-items: center; }
+  #timer { font-size: 1.9rem; font-weight: 700; color: #ffd54a; font-variant-numeric: tabular-nums; }
+  #timer.hurry { color: #ff6b6f; }
+  .lifelines button { padding: 7px 13px; margin: 3px; font-size: .9rem; }
+  #question { font-size: 1.25rem; min-height: 100px; display: flex; align-items: center; justify-content: center; max-width: none; }
+  #answers { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  #answers button { margin: 0; text-align: left; min-height: 62px; }
+  #answers b { color: #ffd54a; margin-right: 8px; }
+  #answers button.sel { background: linear-gradient(#ffb02e, #c56a00); }
+  #answers button.good { background: linear-gradient(#2fcc6b, #0f7a39); opacity: 1; border-color: #fff; }
+  #answers button.bad { background: linear-gradient(#e5484d, #8e1519); opacity: 1; }
+  #answers button.sel b, #answers button.good b, #answers button.bad b { color: #fff; }
+  #answers button.gone { visibility: hidden; }
+  #panel .card { margin: 12px 0 0; max-width: none; }
+  .bar { display: grid; grid-template-columns: 24px 1fr 48px; gap: 8px; align-items: center; margin: 5px 0; }
+  .bar i { display: block; height: 14px; border-radius: 8px; background: #ffd54a; }
+  .side { background: #050b30e0; border: 2px solid #33509f; border-radius: 14px; padding: 10px; }
+  .face svg, #patient svg { display: block; margin: 0 auto; width: 110px; height: auto; }
+  #patientName { display: block; margin-bottom: 4px; color: #ffd54a; }
+  .meter { height: 18px; border-radius: 10px; background: #ffffff22; overflow: hidden; margin: 6px 0; }
+  .meter i { display: block; height: 100%; transition: width .8s ease; }
+  #ladder { list-style: none; margin: 8px 0 0; padding: 0; font-variant-numeric: tabular-nums; }
+  #ladder li { display: flex; justify-content: space-between; text-align: left; gap: 6px; padding: 5px 8px; border-radius: 12px; color: #ffc14d; }
+  #ladder li.safe { color: #fff; font-weight: 700; }
+  #ladder li.lost { color: #ff7b80; }
+  #ladder li.now { background: #ff9d00; color: #000; }
+  @media (max-width: 900px) {
+    #game.on { grid-template-columns: 1fr; justify-items: center; }
+    #game.on > * { width: 100%; }
+    #game.on > #gameHost { width: 170px; }
+    #answers { grid-template-columns: 1fr; }
+  }
+  #sound { position: fixed; top: 10px; right: 10px; padding: 6px 14px; font-size: .85rem; }
+  @media (max-width: 780px) {
+    body { align-items: flex-start; padding-top: 56px; }
+    .stage { flex-direction: column; }
+    .stage > .card { width: 100%; }
+    .host { width: 200px; }
+    .pick { width: 44%; min-width: 140px; padding: 8px; }
+  }
+</style>
+</head>
+<body>
+<button id="sound" type="button">🔊 Sonido</button>
+<main>
+
+  <section class="screen on" id="start">
+    <div class="big">☢️🩺</div>
+    <h1>Radiación al rescate</h1>
+    <p>¿Podrás devolverle la salud a tu paciente?</p>
+    <button class="main-btn" id="btnStart">▶ Empezar</button>
+    <div><button id="btnContinue" hidden></button></div>
+  </section>
+
+  <section class="screen" id="register">
+    <div class="card">
+      <h2>Registro del médico</h2>
+      <p><label for="name">¿Cómo te llamas?</label></p>
+      <input type="text" id="name" maxlength="20" autocomplete="off" placeholder="Escribe tu nombre">
+      <p>¿Eres hombre o mujer?</p>
+      <button class="choice" data-g="h" aria-pressed="false">👨‍⚕️ Hombre</button>
+      <button class="choice" data-g="m" aria-pressed="false">👩‍⚕️ Mujer</button>
+      <div class="error" id="error" role="alert"></div>
+      <button class="main-btn" id="btnRegister">Continuar</button>
+    </div>
+  </section>
+
+  <section class="screen" id="choose">
+    <h2 id="chooseTitle"></h2>
+    <div class="picks">
+      <button class="pick" data-host="mujer"><span id="pickMujer"></span><strong>Presentadora</strong></button>
+      <button class="pick" data-host="hombre"><span id="pickHombre"></span><strong>Presentador</strong></button>
+    </div>
+  </section>
+
+  <section class="screen" id="intro">
+   <div class="stage">
+    <div class="host" id="introHost"></div>
+    <div class="card">
+      <div class="big" id="slideIcon"></div>
+      <h2 id="slideTitle"></h2>
+      <div id="slideBody"></div>
+      <div class="dots" id="dots"></div>
+      <button id="btnPrev">← Atrás</button>
+      <button class="main-btn" id="btnNext">Siguiente →</button>
+      <div><button id="btnSkip">Saltar presentación</button></div>
+    </div>
+   </div>
+  </section>
+
+  <section class="screen" id="ready">
+   <div class="stage">
+    <div class="host" id="readyHost"></div>
+    <div class="card">
+      <div class="big">🏥</div>
+      <h2 id="readyTitle"></h2>
+      <p>Hoy atenderás <b>5 pacientes</b> sobre el caso de un tumor cerca de órganos vitales. Cada respuesta correcta les devuelve salud.</p>
+      <p>3 preguntas por paciente · 30 segundos cada una · 3 ayudas para todo el turno.<br>Si fallas o se acaba el tiempo, pierdes al paciente.<br><b>Si pierdes a los 5, te echan del hospital.</b></p>
+      <button class="main-btn" id="btnPlay">🩺 Empezar las preguntas</button><br>
+      <button id="btnReview">Ver la presentación otra vez</button>
+      <button id="btnHost">Cambiar presentador</button>
+      <button id="btnNew">Cambiar de jugador</button>
+    </div>
+   </div>
+  </section>
+
+  <section class="screen" id="chart">
+   <div class="stage">
+    <div class="host" id="chartHost"></div>
+    <div class="card">
+      <h2 id="chartPatient"></h2>
+      <div id="chartFace" class="face"></div>
+      <p id="chartWho"></p>
+      <h2 id="chartTitle"></h2>
+      <div id="chartBody"></div>
+      <button class="main-btn" id="btnAttend">🩺 Atender al paciente</button>
+      <button id="btnChartExit">💾 Guardar y salir</button>
+    </div>
+   </div>
+  </section>
+
+  <section class="screen" id="game">
+    <div class="host" id="gameHost"></div>
+    <div>
+      <div class="top"><strong id="player"></strong><span id="counter"></span><span id="timer" role="timer"></span></div>
+      <div class="lifelines">
+        <button id="half">50:50</button>
+        <button id="board">👥 Junta médica</button>
+        <button id="call">📞 Especialista</button>
+        <button id="quit">🚪 Retirarme</button>
+        <button id="saveExit">💾 Guardar y salir</button>
+      </div>
+      <div class="card" id="question"></div>
+      <div id="answers"></div>
+      <div id="panel" aria-live="polite"></div>
+    </div>
+    <div class="side">
+      <div id="patient"></div>
+      <strong id="patientName"></strong>
+      <strong>Salud del paciente: <span id="healthValue"></span></strong>
+      <div class="meter"><i id="healthBar"></i></div>
+      <ol id="ladder" aria-label="Pacientes"></ol>
+    </div>
+  </section>
+
+  <section class="screen" id="end">
+   <div class="stage">
+    <div class="host" id="endHost"></div>
+    <div class="card">
+      <div class="big" id="endIcon"></div>
+      <h2 id="endTitle"></h2>
+      <p id="endText"></p>
+      <h2 id="endHealth"></h2>
+      <button class="main-btn" id="btnAgain">Jugar otra vez</button>
+      <button id="btnHome">Volver al inicio</button>
+    </div>
+   </div>
+  </section>
+</main>
+
+<script src="presentador.js"></script>
+<script src="sonidos.js"></script>
+<script>
+const $ = id => document.getElementById(id);
+const player = { name: "", g: "" };
+const title = () => (player.g === "m" ? "Doctora " : "Doctor ") + player.name;
+const o = (man, woman) => (player.g === "m" ? woman : man);
+
+let slide, hostType, host;
+// Gestos del presentador en cada diapositiva
+const ACTS = [
+  ["saludo", "explica", "senala"],
+  ["explica", "senala", "ficha"],
+  ["ficha", "senala", "explica"],
+  ["corazon", "explica", "senala"],
+  ["cuidado", "ficha", "explica", "pulgar"],
+  ["ficha", "explica", "senala"],
+  ["senala", "explica", "ficha"],
+  ["explica", "senala", "pulgar"],
+  ["ficha", "senala", "explica"],
+  ["cuidado", "explica", "ficha"]
+];
+// Lo que dice el presentador en cada diapositiva, siempre con el nombre del jugador
+const LINES = [
+  q => `¡Hola, ${q}! Yo te voy a acompañar.`,
+  q => `${q}, mira para qué sirve la radiación.`,
+  q => `${q}, estos son los grandes avances.`,
+  q => `${q}, así ayuda contra el cáncer.`,
+  q => `${q}, recuerda: la seguridad es primero.`,
+  q => `${q}, conoce a tu paciente.`,
+  q => `${q}, tenemos dos opciones de tratamiento.`,
+  q => `${q}, comparemos las dos opciones.`,
+  q => `${q}, este es el paso a paso.`,
+  q => `${q}, pon atención a los riesgos.`
+];
+
+/* ---------- Sonido ---------- */
+let audio, muted = false;
+function tone(freqs, dur = 0.14, type = "sine") {
+  if (muted) return;
+  try {
+    audio = audio || new (window.AudioContext || window.webkitAudioContext)();
+    freqs.forEach((f, i) => {
+      const osc = audio.createOscillator(), gain = audio.createGain();
+      const t = audio.currentTime + i * dur;
+      osc.type = type; osc.frequency.value = f;
+      gain.gain.setValueAtTime(0.12, t);
+      gain.gain.exponentialRampToValueAtTime(0.001, t + dur * 1.4);
+      osc.connect(gain).connect(audio.destination);
+      osc.start(t); osc.stop(t + dur * 1.5);
+    });
+  } catch (e) { /* sin audio disponible */ }
+}
+$("sound").onclick = () => { muted = !muted; Sonidos.silenciar(muted); $("sound").textContent = muted ? "🔇 Silencio" : "🔊 Sonido"; };
+
+function show(id) {
+  Sonidos.callar();
+  document.querySelectorAll(".screen").forEach(s => s.classList.toggle("on", s.id === id));
+  window.scrollTo(0, 0);
+}
+
+/* ---------- Registro ---------- */
+$("btnStart").onclick = () => { Sonidos.iniciar(); tone([440, 660, 880]); show("register"); $("name").focus(); };
+
+document.querySelectorAll(".choice").forEach(b => b.onclick = () => {
+  player.g = b.dataset.g;
+  document.querySelectorAll(".choice").forEach(x => {
+    x.classList.toggle("sel", x === b);
+    x.setAttribute("aria-pressed", x === b);
+  });
+});
+
+function register() {
+  player.name = $("name").value.trim().replace(/\s+/g, " ");
+  if (!player.name) { $("error").textContent = "Escribe tu nombre para continuar."; $("name").focus(); return; }
+  if (!player.g) { $("error").textContent = player.name + ", elige si eres hombre o mujer."; return; }
+  $("error").textContent = "";
+  chooseHost();
+}
+$("btnRegister").onclick = register;
+$("name").onkeydown = e => { if (e.key === "Enter") register(); };
+
+/* ---------- Elegir presentador ---------- */
+let previews;
+function chooseHost() {
+  $("chooseTitle").textContent = `${title()}, elige quién te va a presentar`;
+  show("choose");
+  previews = previews || [
+    Presentador.crear($("pickMujer"), "mujer"),
+    Presentador.crear($("pickHombre"), "hombre")
+  ];
+  previews.forEach(p => p.actuar(["saludo"]));
+}
+document.querySelectorAll(".pick").forEach(b => {
+  const wave = () => previews[b.dataset.host === "mujer" ? 0 : 1].actuar(["saludo"]);
+  b.onpointerenter = wave;
+  b.onfocus = wave;
+  b.onclick = () => { hostType = b.dataset.host; tone([523, 659]); startIntro(); };
+});
+
+function placeHost(id) {
+  if (host) host.quitar();
+  host = Presentador.crear($(id), hostType);
+}
+function startIntro() {
+  slide = 0; show("intro"); placeHost("introHost"); renderSlide();
+}
+
+/* ---------- Presentación ---------- */
+// El nombre se inserta como texto (nunca como HTML) en los elementos .who
+const slides = () => [
+  [o("👨‍⚕️", "👩‍⚕️"), `¡${o("Bienvenido", "Bienvenida")}, ${title()}!`,
+    `<p><span class="who"></span>, hoy entras al hospital <b>Radiación al rescate</b>. Antes de ayudar a tu paciente, descubre por qué la radiación es tan importante para la salud.</p>`],
+  ["🩻", "La radiación en la salud",
+    `<p><span class="who"></span>, la radiación es energía que viaja en forma de ondas o partículas. Usada con control, permite:</p>
+     <ul class="facts"><li><b>Ver</b> dentro del cuerpo sin abrirlo: radiografías, mamografías y tomografías.</li>
+     <li><b>Estudiar</b> cómo funcionan los órganos con medicina nuclear.</li>
+     <li><b>Tratar</b> enfermedades, sobre todo el cáncer.</li>
+     <li><b>Esterilizar</b> material médico como jeringas y guantes.</li></ul>`],
+  ["🚀", "Grandes avances",
+    `<ul class="facts"><li><b>1895:</b> Röntgen descubre los rayos X.</li>
+     <li><b>1896–1898:</b> Becquerel descubre la radiactividad; Marie y Pierre Curie, el polonio y el radio.</li>
+     <li><b>1953:</b> primer tratamiento de un paciente con acelerador lineal.</li>
+     <li><b>1971:</b> primera tomografía a un paciente.</li>
+     <li><b>Hoy:</b> radioterapia guiada por imágenes, radiocirugía y terapia con protones.</li></ul>
+     <p><span class="who"></span>, cada avance ha traído más precisión y más cuidado para el paciente.</p>`],
+  ["🎗️", "Radiación contra el cáncer",
+    `<p><span class="who"></span>, cerca de <b>la mitad</b> de las personas con cáncer necesitan radioterapia en algún momento.</p>
+     <ul class="facts"><li><b>Detecta:</b> la mamografía y el PET ayudan a encontrar y ubicar tumores.</li>
+     <li><b>Cura:</b> la radiación daña el ADN de las células cancerosas.</li>
+     <li><b>Acompaña:</b> se combina con cirugía y quimioterapia.</li>
+     <li><b>Alivia:</b> reduce el dolor y otros síntomas en casos avanzados.</li></ul>`],
+  ["🛡️", "Siempre con seguridad",
+    `<p>La radiación también puede hacer daño, por eso se usa con dosis calculadas, protección y profesionales capacitados.</p>
+     <p><span class="who"></span>, ¡el hospital confía en ti!</p>`]
+];
+// Los cinco puntos de la exposición: cada uno es un paciente nuevo
+const points = () => [
+  ["🔬", "1. ¿Qué es la enfermedad?",
+    `<p><span class="who"></span>, tu paciente tiene <b>un tumor cerca de órganos vitales</b>, como el corazón, los pulmones o el cerebro.</p>
+     <ul class="facts"><li>Un <b>tumor</b> es un crecimiento anormal de células.</li>
+     <li>Puede ser <b>benigno</b> (no canceroso) o <b>maligno</b> (canceroso).</li>
+     <li>Cerca de órganos vitales, el tratamiento exige especial cuidado para no dañarlos.</li></ul>`],
+  ["⚕️", "2. ¿Cómo se trata?",
+    `<ul class="facts"><li><b>Terapia de protones (proton therapy):</b> usa partículas llamadas protones para dirigir la radiación al tumor y reducir la exposición de los tejidos sanos cercanos.</li>
+     <li><b>Radioterapia externa convencional (external radiation therapy):</b> usa rayos de alta energía, generalmente rayos X, que una máquina externa dirige al tumor para destruir o controlar las células cancerosas.</li></ul>`],
+  ["⚖️", "3. ¿Cuál es el mejor tratamiento y por qué?",
+    `<p><span class="who"></span>, cuando el tumor está muy cerca de órganos vitales, la <b>terapia de protones</b> podría ser más conveniente, porque permite reducir la radiación que reciben algunos tejidos sanos.</p>
+     <p>La radioterapia convencional también puede ser efectiva, pero según la ubicación del tumor podría exponer más tejido sano. Por eso no la escogimos en este caso.</p>`],
+  ["🛏️", "4. ¿Cómo se desarrolla el tratamiento?",
+    `<p><span class="who"></span>, así es la terapia de protones:</p>
+     <ul class="facts"><li><b>Paso 1:</b> imágenes médicas, como tomografías o resonancias, para localizar el tumor.</li>
+     <li><b>Paso 2:</b> los especialistas calculan la dirección y la cantidad de radiación.</li>
+     <li><b>Paso 3:</b> el paciente se acuesta en una camilla y permanece quieto.</li>
+     <li><b>Paso 4:</b> una máquina dirige los protones hacia el tumor.</li></ul>`],
+  ["⚠️", "5. ¿Cuáles son los riesgos?",
+    `<p>La terapia de protones busca proteger los órganos cercanos, pero puede producir efectos secundarios:</p>
+     <ul class="facts"><li>Cansancio.</li>
+     <li>Irritación o enrojecimiento de la piel.</li>
+     <li>Inflamación en la zona tratada.</li>
+     <li>Caída del cabello, si se trata una zona donde crece.</li>
+     <li>Posibles efectos a largo plazo en los tejidos cercanos.</li></ul>
+     <p><span class="who"></span>, los riesgos dependen de la ubicación del tumor y de la dosis de radiación.</p>`]
+];
+
+function renderSlide() {
+  const all = slides(), [icon, head, body] = all[slide];
+  $("slideIcon").textContent = icon;
+  $("slideTitle").textContent = head;
+  $("slideBody").innerHTML = body;
+  $("slideBody").querySelectorAll(".who").forEach(e => e.textContent = title());
+  $("dots").replaceChildren(...all.map((_, i) => {
+    const d = document.createElement("span"); if (i === slide) d.className = "on"; return d;
+  }));
+  $("btnPrev").disabled = slide === 0;
+  $("btnNext").textContent = slide === all.length - 1 ? "¡A jugar! 🎮" : "Siguiente →";
+  const length = $("slideBody").textContent.length;
+  host.actuar(ACTS[slide], Math.min(15000, Math.max(3000, length * 40)));
+  host.decir(LINES[slide](title()));
+}
+$("btnPrev").onclick = () => { if (slide > 0) { slide--; renderSlide(); } };
+$("btnNext").onclick = () => { if (slide < slides().length - 1) { slide++; renderSlide(); } else ready(); };
+$("btnSkip").onclick = () => ready();
+
+/* ---------- Aquí continuará el juego ---------- */
+function ready() {
+  $("readyTitle").textContent = `¡${title()}, ya estás ${o("listo", "lista")}!`;
+  tone([523, 659, 784]);
+  show("ready");
+  placeHost("readyHost");
+  host.actuar(["celebra", "pulgar"], 3500);
+  host.decir(`¡Muy bien, ${title()}! Empecemos pronto.`);
+}
+$("btnReview").onclick = startIntro;
+$("btnHost").onclick = chooseHost;
+$("btnHome").onclick = () => { offerContinue(); show("start"); };
+$("btnNew").onclick = () => {
+  $("name").value = ""; player.name = ""; player.g = "";
+  document.querySelectorAll(".choice").forEach(x => { x.classList.remove("sel"); x.setAttribute("aria-pressed", false); });
+  show("register"); $("name").focus();
+};
+</script>
+<script src="pacientes.js"></script>
+<script src="juego.js"></script>
+</body>
+</html>
